@@ -3,6 +3,7 @@ import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
 import CategoriesSection from '@/components/CategoriesSection';
 import NewArrivalsSection from '@/components/NewArrivalsSection';
+import InfiniteScrollProducts from '../components/InfiniteScrollProducts';
 import Footer from '@/components/Footer';
 import CartModal from '@/components/CartModal';
 
@@ -82,7 +83,10 @@ export default function Home() {
 
   const handleShopNow = () => {
     console.log('Shop Now clicked');
-    // todo: navigate to shop page
+    const shopSection = document.querySelector('#shop');
+    if (shopSection) {
+      shopSection.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   const handleCategoryClick = (category: string) => {
@@ -111,6 +115,25 @@ export default function Home() {
           onAddToCart={handleAddToCart}
           onToggleWishlist={handleToggleWishlist}
         />
+        
+        {/* Shop Section with Infinite Scroll */}
+        <section id="shop" className="py-20 bg-background">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4" data-testid="text-shop-section-title">
+                Shop All Products
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                Discover our complete collection with infinite scrolling
+              </p>
+            </div>
+            
+            <InfiniteScrollProducts
+              onAddToCart={handleAddToCart}
+              onToggleWishlist={handleToggleWishlist}
+            />
+          </div>
+        </section>
       </main>
 
       <Footer />

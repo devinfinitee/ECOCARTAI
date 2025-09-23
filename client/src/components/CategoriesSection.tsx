@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { GSAPAnimations } from '@/utils/animations';
 import CategoryCard from './CategoryCard';
 import clothingImage from '@assets/generated_images/Women\'s_clothing_category_f4f177be.png';
 import shoesImage from '@assets/generated_images/Shoes_category_image_b62de49d.png';
@@ -15,44 +16,40 @@ export default function CategoriesSection({ onCategoryClick }: CategoriesSection
   const cardsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.gsap) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const tl = window.gsap.timeline();
-              
-              // Animate title
-              tl.fromTo(titleRef.current,
-                { opacity: 0, y: 30 },
-                { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }
-              );
-              
-              // Animate cards with stagger
-              tl.fromTo(cardsRef.current?.children,
-                { opacity: 0, y: 50, scale: 0.9 },
-                { 
-                  opacity: 1, 
-                  y: 0, 
-                  scale: 1,
-                  duration: 0.5, 
-                  stagger: 0.1,
-                  ease: "power2.out"
-                },
-                "-=0.3"
-              );
+    if (!GSAPAnimations.isGSAPReady()) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Animate title with text reveal
+            if (titleRef.current) {
+              GSAPAnimations.textReveal(titleRef.current, { 
+                delay: 0.2,
+                stagger: 0.05 
+              });
             }
-          });
-        },
-        { threshold: 0.1 }
-      );
+            
+            // Animate cards with staggered entrance
+            if (cardsRef.current?.children) {
+              GSAPAnimations.staggeredCards(cardsRef.current.children, {
+                duration: 0.8,
+                staggerAmount: 0.3,
+                staggerFrom: "center",
+                initialRotate: 5
+              });
+            }
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
 
-      if (sectionRef.current) {
-        observer.observe(sectionRef.current);
-      }
-
-      return () => observer.disconnect();
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
     }
+
+    return () => observer.disconnect();
   }, []);
 
   const categories = [
@@ -63,7 +60,7 @@ export default function CategoriesSection({ onCategoryClick }: CategoriesSection
   ];
 
   return (
-    <section ref={sectionRef} className="py-20 bg-background">
+    <section id="categories" ref={sectionRef} className="py-20 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 
           ref={titleRef}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { GSAPAnimations } from '@/utils/animations';
 import ProductCard from './ProductCard';
 import jacketImage from '@assets/generated_images/Denim_jacket_product_28d9af20.png';
 import handbagImage from '@assets/generated_images/Brown_leather_handbag_17e683c3.png';
@@ -15,42 +16,40 @@ export default function NewArrivalsSection({ onAddToCart, onToggleWishlist }: Ne
   const productsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.gsap) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const tl = window.gsap.timeline();
-              
-              tl.fromTo(titleRef.current,
-                { opacity: 0, y: 30 },
-                { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }
-              );
-              
-              tl.fromTo(productsRef.current?.children,
-                { opacity: 0, y: 50, scale: 0.95 },
-                { 
-                  opacity: 1, 
-                  y: 0, 
-                  scale: 1,
-                  duration: 0.6, 
-                  stagger: 0.15,
-                  ease: "power2.out"
-                },
-                "-=0.3"
-              );
+    if (!GSAPAnimations.isGSAPReady()) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Animate title with slide from left
+            if (titleRef.current) {
+              GSAPAnimations.slideInFromLeft(titleRef.current, {
+                duration: 0.8,
+                distance: 80
+              });
             }
-          });
-        },
-        { threshold: 0.1 }
-      );
+            
+            // Animate product cards with advanced stagger
+            if (productsRef.current?.children) {
+              GSAPAnimations.staggeredCards(productsRef.current.children, {
+                duration: 0.7,
+                staggerAmount: 0.4,
+                staggerFrom: "random",
+                initialRotate: 3
+              });
+            }
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
 
-      if (sectionRef.current) {
-        observer.observe(sectionRef.current);
-      }
-
-      return () => observer.disconnect();
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
     }
+
+    return () => observer.disconnect();
   }, []);
 
   // todo: remove mock functionality
@@ -96,7 +95,7 @@ export default function NewArrivalsSection({ onAddToCart, onToggleWishlist }: Ne
   ];
 
   return (
-    <section ref={sectionRef} className="py-20 bg-muted/30">
+    <section id="new-arrivals" ref={sectionRef} className="py-20 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 
           ref={titleRef}

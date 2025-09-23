@@ -30,10 +30,10 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
   };
 
   const navigationItems = [
-    { label: 'Home', href: '#home' },
-    { label: 'Shop', href: '#shop' },
-    { label: 'My Cart', href: '#cart' },
-    { label: 'Checkout', href: '#checkout' },
+    { label: 'Home', href: '#home', action: 'scroll' },
+    { label: 'Shop', href: '#shop', action: 'scroll' },
+    { label: 'Categories', href: '#categories', action: 'scroll' },
+    { label: 'New Arrivals', href: '#new-arrivals', action: 'scroll' },
   ];
 
   return (
@@ -52,14 +52,17 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
             {navigationItems.map((item) => (
-              <a
+              <button
                 key={item.label}
-                href={item.href}
-                className="text-foreground hover:text-primary transition-colors duration-200 font-medium"
+                onClick={() => {
+                  const element = document.querySelector(item.href);
+                  element?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="text-foreground hover:text-primary transition-colors duration-200 font-medium cursor-pointer"
                 data-testid={`link-${item.label.toLowerCase().replace(' ', '-')}`}
               >
                 {item.label}
-              </a>
+              </button>
             ))}
           </nav>
 
@@ -149,15 +152,18 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
               </form>
               
               {navigationItems.map((item) => (
-                <a
+                <button
                   key={item.label}
-                  href={item.href}
-                  className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200 font-medium"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={() => {
+                    const element = document.querySelector(item.href);
+                    element?.scrollIntoView({ behavior: 'smooth' });
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200 font-medium text-left w-full cursor-pointer"
                   data-testid={`link-mobile-${item.label.toLowerCase().replace(' ', '-')}`}
                 >
                   {item.label}
-                </a>
+                </button>
               ))}
               
               <div className="px-3 py-2">

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { GSAPAnimations } from '@/utils/animations';
 import heroImage from '@assets/generated_images/Fashion_model_hero_image_55b70ccf.png';
 
 interface HeroSectionProps {
@@ -10,30 +11,50 @@ export default function HeroSection({ onShopNow }: HeroSectionProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const buttonRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+  const backgroundRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.gsap) {
-      const tl = window.gsap.timeline();
+    if (!GSAPAnimations.isGSAPReady()) return;
+
+    const tl = GSAPAnimations.createTimeline();
+    
+    if (tl && titleRef.current && subtitleRef.current && buttonRef.current && imageRef.current) {
+      // Text reveal animation for title
+      GSAPAnimations.textReveal(titleRef.current, { delay: 0.5 });
       
-      // Animate title
-      tl.fromTo(titleRef.current, 
-        { opacity: 0, y: 50 }, 
-        { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" }
-      );
+      // Slide in subtitle from left
+      GSAPAnimations.slideInFromLeft(subtitleRef.current, { 
+        duration: 0.8, 
+        delay: 1.2,
+        distance: 60
+      });
       
-      // Animate subtitle
-      tl.fromTo(subtitleRef.current,
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
-        "-=0.4"
-      );
+      // Bounce in button
+      GSAPAnimations.bounceIn(buttonRef.current, { 
+        delay: 1.8,
+        duration: 0.8
+      });
       
-      // Animate button
-      tl.fromTo(buttonRef.current,
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
-        "-=0.3"
-      );
+      // Slide in image from right
+      GSAPAnimations.slideInFromRight(imageRef.current, {
+        duration: 1.2,
+        delay: 0.3,
+        distance: 100
+      });
+      
+      // Add magnetic effect to button
+      if (buttonRef.current) {
+        GSAPAnimations.magneticEffect(buttonRef.current, { 
+          strength: 0.2,
+          duration: 0.3
+        });
+      }
+      
+      // Parallax effect for background elements
+      if (backgroundRef.current) {
+        GSAPAnimations.parallaxScroll(backgroundRef.current, 0.3);
+      }
     }
   }, []);
 
@@ -43,7 +64,7 @@ export default function HeroSection({ onShopNow }: HeroSectionProps) {
   };
 
   return (
-    <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-background to-muted/30">
+    <section id="home" className="relative min-h-[80vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-background to-muted/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Text Content */}
@@ -79,7 +100,7 @@ export default function HeroSection({ onShopNow }: HeroSectionProps) {
           </div>
 
           {/* Hero Image */}
-          <div className="relative">
+          <div ref={imageRef} className="relative">
             <div className="relative overflow-hidden rounded-2xl shadow-2xl">
               <img
                 src={heroImage}
@@ -93,9 +114,15 @@ export default function HeroSection({ onShopNow }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Background decoration */}
-      <div className="absolute top-20 right-20 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-20 left-20 w-96 h-96 bg-primary/3 rounded-full blur-3xl" />
+      {/* Background decoration with parallax */}
+      <div 
+        ref={backgroundRef}
+        className="absolute inset-0 overflow-hidden pointer-events-none"
+      >
+        <div className="absolute top-20 right-20 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 left-20 w-96 h-96 bg-primary/3 rounded-full blur-3xl" />
+        <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-primary/2 rounded-full blur-2xl" />
+      </div>
     </section>
   );
 }
