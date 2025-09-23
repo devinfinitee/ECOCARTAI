@@ -1,0 +1,97 @@
+UI-Based Prompt for E-Commerce Website
+
+Objective:
+Design a clean, modern, and responsive UI for an e-commerce website using Svelte, TailwindCSS, and GSAP. The layout should be minimalistic, structured, and easy to code, while still offering engaging animations.
+
+🔹 Layout Structure
+Header (Sticky)
+
+Logo on the left (text/logo placeholder).
+
+Navigation links on the right: Home | Shop | My Cart | Checkout.
+
+Cart icon with item count (animated with GSAP when items are added).
+
+Mobile-friendly hamburger menu.
+
+Homepage
+
+Hero Section
+
+Large banner with product image & tagline.
+
+Animated text reveal with GSAP.
+
+CTA button ("Shop Now") with hover animation.
+
+Categories Section
+
+Grid of 4–6 category cards (e.g., Clothing, Shoes, Accessories, Beauty).
+
+Hover effect: image zoom-in + title fade-in.
+
+New Arrivals
+
+Grid or carousel of featured products.
+
+Each product card: image, title, price, rating stars, "Add to Cart" button.
+
+GSAP scroll reveal for product cards.
+
+Shop Page
+
+Sidebar filters: category, price range, rating.
+
+Product grid with hover effects.
+
+Search bar at top for instant search.
+
+Pagination or infinite scroll.
+
+Product Detail Page
+
+Large product image (zoom-on-hover).
+
+Product title, price, star rating, description.
+
+Dropdowns for size/color selection.
+
+Buttons: "Add to Cart" (animated shake/slide) and "Buy Now".
+
+Related products slider.
+
+Cart Page
+
+List of selected products with thumbnails, titles, prices.
+
+Quantity selector + remove option.
+
+Subtotal, taxes, and total calculation.
+
+Checkout button with GSAP slide-in effect.
+
+Checkout Page
+
+Form fields: name, email, address, payment method.
+
+Order summary on right.
+
+"Place Order" button with animated confirmation (checkmark/confetti).
+
+Footer
+
+3–4 columns: About, Quick Links, Customer Support, Contact.
+
+Social icons.
+
+🔹 UI Styling Guidelines
+
+Color palette: White background, black text, blue accents.
+
+Typography: Bold headings, clean sans-serif body.
+
+Spacing: Generous padding/margins for readability.
+
+Components: Rounded cards, subtle shadows.
+
+Animations (GSAP): Smooth fade-ins, slide-ins, and hover transitions.
