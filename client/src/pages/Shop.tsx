@@ -87,32 +87,34 @@ export default function Shop() {
 
   // Initial page animations
   useEffect(() => {
-    if (!GSAPAnimations.isGSAPReady()) return;
+    // If GSAP is ready, animate elements
+    if (GSAPAnimations.isGSAPReady()) {
+      const tl = GSAPAnimations.createTimeline();
+      
+      // Animate hero section
+      if (titleRef.current) {
+        GSAPAnimations.fadeInUp(titleRef.current, { 
+          delay: 0.2,
+          duration: 1.0
+        });
+      }
+      
+      if (subtitleRef.current) {
+        GSAPAnimations.fadeInUp(subtitleRef.current, { 
+          delay: 0.4,
+          duration: 1.0
+        });
+      }
 
-    const tl = GSAPAnimations.createTimeline();
-    
-    // Animate hero section
-    if (titleRef.current) {
-      GSAPAnimations.fadeInUp(titleRef.current, { 
-        delay: 0.2,
-        duration: 1.0
-      });
+      // Animate filters
+      if (filtersRef.current) {
+        GSAPAnimations.slideInFromLeft(filtersRef.current, {
+          delay: 0.6,
+          duration: 1.0
+        });
+      }
     }
-    
-    if (subtitleRef.current) {
-      GSAPAnimations.fadeInUp(subtitleRef.current, { 
-        delay: 0.4,
-        duration: 1.0
-      });
-    }
-
-    // Animate filters
-    if (filtersRef.current) {
-      GSAPAnimations.slideInFromLeft(filtersRef.current, {
-        delay: 0.6,
-        duration: 1.0
-      });
-    }
+    // If GSAP is not ready, elements will be visible by default (no opacity-0 class)
   }, []);
 
   // Animate products when they change
@@ -166,10 +168,10 @@ export default function Shop() {
       {/* Hero Section */}
       <div ref={heroRef} className="bg-muted/30 py-8 md:py-12 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 ref={titleRef} className="text-3xl md:text-4xl font-bold text-center text-foreground opacity-0">
+          <h1 ref={titleRef} className="text-3xl md:text-4xl font-bold text-center text-foreground">
             Shop
           </h1>
-          <p ref={subtitleRef} className="text-base md:text-xl text-muted-foreground text-center mt-2 md:mt-4 opacity-0">
+          <p ref={subtitleRef} className="text-base md:text-xl text-muted-foreground text-center mt-2 md:mt-4">
             Discover our latest collection from FakeStore API
           </p>
         </div>
@@ -177,7 +179,7 @@ export default function Shop() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         {/* Filters and Search */}
-        <div ref={filtersRef} className="flex flex-col gap-4 mb-6 md:mb-8 opacity-0">
+        <div ref={filtersRef} className="flex flex-col gap-4 mb-6 md:mb-8">
           <div className="flex-1">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
