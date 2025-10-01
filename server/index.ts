@@ -50,9 +50,16 @@ app.use((req, res, next) => {
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
+  
+  // Debug: log the environment
+  console.log("NODE_ENV:", process.env.NODE_ENV);
+  console.log("Environment detection:", process.env.NODE_ENV === "development" ? "development" : "production");
+  
+  if (process.env.NODE_ENV === "development" || !process.env.NODE_ENV) {
+    console.log("Setting up Vite dev server...");
     await setupVite(app, server);
   } else {
+    console.log("Serving static files...");
     serveStatic(app);
   }
 
@@ -61,11 +68,12 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = parseInt(process.env.PORT || '5000', 10);
+  const host = process.env.HOST || "localhost";
+  
   server.listen({
     port,
-    host: "0.0.0.0",
-    reusePort: true,
+    host,
   }, () => {
-    log(`serving on port ${port}`);
+    log(`serving on http://${host}:${port}`);
   });
 })();

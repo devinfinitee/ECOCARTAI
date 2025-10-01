@@ -24,9 +24,9 @@ export class GSAPAnimations {
         opacity: 1,
         y: 0,
         scale: 1,
-        duration: options.duration || 0.8,
-        stagger: options.stagger || 0.1,
-        ease: options.ease || "power2.out",
+        duration: options.duration || 1.2,
+        stagger: options.stagger || 0.15,
+        ease: options.ease || "power3.out",
         delay: options.delay || 0
       }
     );
@@ -71,14 +71,17 @@ export class GSAPAnimations {
     return window.gsap.fromTo(elements,
       { 
         opacity: 0, 
-        x: options.distance || -100
+        x: options.distance || -100,
+        scale: 0.9
       },
       {
         opacity: 1,
         x: 0,
-        duration: options.duration || 0.6,
-        stagger: options.stagger || 0.1,
-        ease: options.ease || "power2.out"
+        scale: 1,
+        duration: options.duration || 1.0,
+        stagger: options.stagger || 0.15,
+        ease: options.ease || "power3.out",
+        delay: options.delay || 0
       }
     );
   }
@@ -89,14 +92,17 @@ export class GSAPAnimations {
     return window.gsap.fromTo(elements,
       { 
         opacity: 0, 
-        x: options.distance || 100
+        x: options.distance || 100,
+        scale: 0.9
       },
       {
         opacity: 1,
         x: 0,
-        duration: options.duration || 0.6,
-        stagger: options.stagger || 0.1,
-        ease: options.ease || "power2.out"
+        scale: 1,
+        duration: options.duration || 1.0,
+        stagger: options.stagger || 0.15,
+        ease: options.ease || "power3.out",
+        delay: options.delay || 0
       }
     );
   }
@@ -106,7 +112,7 @@ export class GSAPAnimations {
 
     const chars = element.textContent.split('');
     element.innerHTML = chars.map((char: string) => 
-      char === ' ' ? ' ' : `<span style="display: inline-block; opacity: 0; transform: translateY(50px);">${char}</span>`
+      char === ' ' ? ' ' : `<span style="display: inline-block; opacity: 0; transform: translateY(30px) scale(0.8);">${char}</span>`
     ).join('');
 
     const spans = element.querySelectorAll('span');
@@ -114,9 +120,10 @@ export class GSAPAnimations {
     return window.gsap.to(spans, {
       opacity: 1,
       y: 0,
-      duration: options.duration || 0.05,
-      stagger: options.stagger || 0.02,
-      ease: options.ease || "power2.out",
+      scale: 1,
+      duration: options.duration || 0.08,
+      stagger: options.stagger || 0.03,
+      ease: options.ease || "back.out(1.7)",
       delay: options.delay || 0
     });
   }
@@ -127,43 +134,21 @@ export class GSAPAnimations {
     return window.gsap.fromTo(elements,
       { 
         scale: 0,
-        opacity: 0
+        opacity: 0,
+        y: 20
       },
       {
         scale: 1,
         opacity: 1,
-        duration: options.duration || 0.6,
+        y: 0,
+        duration: options.duration || 0.8,
         stagger: options.stagger || 0.1,
-        ease: "elastic.out(1, 0.3)",
+        ease: "back.out(1.7)",
         delay: options.delay || 0
       }
     );
   }
 
-  static staggeredCards(elements: any, options: any = {}) {
-    if (!this.isGSAPReady()) return;
-    
-    return window.gsap.fromTo(elements,
-      { 
-        opacity: 0,
-        scale: 0.8,
-        y: 40,
-        rotate: options.initialRotate || 0
-      },
-      {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        rotate: 0,
-        duration: options.duration || 0.6,
-        stagger: {
-          amount: options.staggerAmount || 0.4,
-          from: options.staggerFrom || "start"
-        },
-        ease: options.ease || "power2.out"
-      }
-    );
-  }
 
   static magneticEffect(element: any, options: any = {}) {
     if (!this.isGSAPReady()) return;
@@ -227,6 +212,31 @@ export class GSAPAnimations {
     );
   }
 
+  static staggeredCards(elements: any, options: any = {}) {
+    if (!this.isGSAPReady()) return;
+    
+    // First reset all elements to initial state
+    window.gsap.set(elements, {
+      opacity: 0,
+      y: options.distance || 30,
+      scale: options.scale || 0.95
+    });
+
+    return window.gsap.to(elements, {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      duration: options.duration || 0.8,
+      stagger: {
+        amount: options.staggerAmount || 0.6,
+        from: options.from || "start",
+        ease: options.staggerEase || "power2.out"
+      },
+      ease: options.ease || "power3.out",
+      delay: options.delay || 0
+    });
+  }
+
   static createTimeline(options: any = {}) {
     if (!this.isGSAPReady()) return null;
     
@@ -234,8 +244,8 @@ export class GSAPAnimations {
       paused: options.paused || false,
       repeat: options.repeat || 0,
       delay: options.delay || 0,
-      onComplete: options.onComplete,
-      onStart: options.onStart
+      onComplete: options.onComplete || function() {},
+      onStart: options.onStart || function() {}
     });
   }
 }

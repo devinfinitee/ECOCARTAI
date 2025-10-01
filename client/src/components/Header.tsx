@@ -1,19 +1,29 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, ShoppingCart, User, Search } from 'lucide-react';
+import { Menu, X, ShoppingCart, User, Search, LogOut } from 'lucide-react';
+import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { useCart } from '@/contexts/CartContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface HeaderProps {
-  cartItemCount?: number;
   onCartClick?: () => void;
   onSearch?: (query: string) => void;
 }
 
-export default function Header({ cartItemCount = 0, onCartClick, onSearch }: HeaderProps) {
+export default function Header({ onCartClick, onSearch }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
+  const [location, setLocation] = useLocation();
+  const { itemCount } = useCart();
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    setLocation('/login');
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,10 +40,8 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
   };
 
   const navigationItems = [
-    { label: 'Home', href: '#home', action: 'scroll' },
-    { label: 'Shop', href: '#shop', action: 'scroll' },
-    { label: 'Categories', href: '#categories', action: 'scroll' },
-    { label: 'New Arrivals', href: '#new-arrivals', action: 'scroll' },
+    { label: 'Home', href: '/' },
+    { label: 'Shop', href: '/shop' },
   ];
 
   return (
@@ -44,25 +52,26 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <h1 className="text-2xl font-bold text-foreground" data-testid="text-logo">
-              TrendShop
-            </h1>
+            <Link href="/">
+              <h1 className="text-2xl font-bold text-foreground cursor-pointer" data-testid="text-logo">
+                EcoCart AI
+              </h1>
+            </Link>
           </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
             {navigationItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => {
-                  const element = document.querySelector(item.href);
-                  element?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="text-foreground hover:text-primary transition-colors duration-200 font-medium cursor-pointer"
-                data-testid={`link-${item.label.toLowerCase().replace(' ', '-')}`}
-              >
-                {item.label}
-              </button>
+              <Link key={item.label} href={item.href}>
+                <span
+                  className={`text-foreground hover:text-primary transition-colors duration-200 font-medium cursor-pointer ${
+                    location === item.href ? 'text-primary font-semibold' : ''
+                  }`}
+                  data-testid={`link-${item.label.toLowerCase().replace(' ', '-')}`}
+                >
+                  {item.label}
+                </span>
+              </Link>
             ))}
           </nav>
 
@@ -80,10 +89,6 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             </form>
             
-            <Button variant="ghost" size="icon" data-testid="button-account">
-              <User className="w-5 h-5" />
-            </Button>
-            
             <Button 
               variant="ghost" 
               size="icon" 
@@ -92,15 +97,25 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
               data-testid="button-cart"
             >
               <ShoppingCart className="w-5 h-5" />
-              {cartItemCount > 0 && (
+              {itemCount > 0 && (
                 <Badge 
                   variant="destructive" 
                   className="absolute -top-2 -right-2 w-5 h-5 rounded-full flex items-center justify-center text-xs p-0"
                   data-testid="badge-cart-count"
                 >
-                  {cartItemCount}
+                  {itemCount}
                 </Badge>
               )}
+            </Button>
+
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={handleLogout}
+              data-testid="button-logout"
+              title="Logout"
+            >
+              <LogOut className="w-5 h-5" />
             </Button>
           </div>
 
@@ -114,12 +129,12 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
               data-testid="button-mobile-cart"
             >
               <ShoppingCart className="w-5 h-5" />
-              {cartItemCount > 0 && (
+              {itemCount > 0 && (
                 <Badge 
                   variant="destructive" 
                   className="absolute -top-2 -right-2 w-5 h-5 rounded-full flex items-center justify-center text-xs p-0"
                 >
-                  {cartItemCount}
+                  {itemCount}
                 </Badge>
               )}
             </Button>
@@ -152,24 +167,28 @@ export default function Header({ cartItemCount = 0, onCartClick, onSearch }: Hea
               </form>
               
               {navigationItems.map((item) => (
-                <button
-                  key={item.label}
-                  onClick={() => {
-                    const element = document.querySelector(item.href);
-                    element?.scrollIntoView({ behavior: 'smooth' });
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className="block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200 font-medium text-left w-full cursor-pointer"
-                  data-testid={`link-mobile-${item.label.toLowerCase().replace(' ', '-')}`}
-                >
-                  {item.label}
-                </button>
+                <Link key={item.label} href={item.href}>
+                  <span
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`block px-3 py-2 text-foreground hover:text-primary transition-colors duration-200 font-medium text-left w-full cursor-pointer ${
+                      location === item.href ? 'text-primary font-semibold' : ''
+                    }`}
+                    data-testid={`link-mobile-${item.label.toLowerCase().replace(' ', '-')}`}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
               ))}
               
               <div className="px-3 py-2">
-                <Button variant="ghost" className="w-full justify-start" data-testid="button-mobile-account">
-                  <User className="w-4 h-4 mr-2" />
-                  Account
+                <Button 
+                  variant="ghost" 
+                  className="w-full justify-start" 
+                  onClick={handleLogout}
+                  data-testid="button-mobile-logout"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Logout
                 </Button>
               </div>
             </div>

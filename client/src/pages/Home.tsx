@@ -1,150 +1,77 @@
 import { useState } from 'react';
+import { useLocation } from 'wouter';
+import { useCategories } from '@/hooks/useProducts';
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
-import CategoriesSection from '@/components/CategoriesSection';
-import NewArrivalsSection from '@/components/NewArrivalsSection';
-import InfiniteScrollProducts from '../components/InfiniteScrollProducts';
+import FeaturedProducts from '@/components/FeaturedProducts';
 import Footer from '@/components/Footer';
 import CartModal from '@/components/CartModal';
 
-// todo: remove mock functionality
-interface CartItem {
-  id: string;
-  title: string;
-  price: number;
-  image: string;
-  quantity: number;
-  size?: string;
-  color?: string;
-}
-
 export default function Home() {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [, setLocation] = useLocation();
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [wishlistItems, setWishlistItems] = useState<Set<string>>(new Set());
+  const { data: categories } = useCategories();
 
-  const handleAddToCart = (productId: string) => {
-    // todo: replace with actual product data
-    const mockProduct = {
-      id: productId,
-      title: 'Sample Product',
-      price: 59.99,
-      image: '/api/placeholder/100/100',
-      quantity: 1,
-      size: 'M',
-    };
-
-    setCartItems(prev => {
-      const existingItem = prev.find(item => item.id === productId);
-      if (existingItem) {
-        return prev.map(item =>
-          item.id === productId
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [...prev, mockProduct];
-    });
-
-    console.log('Added to cart:', productId);
-  };
-
-  const handleUpdateQuantity = (id: string, quantity: number) => {
-    if (quantity === 0) {
-      setCartItems(prev => prev.filter(item => item.id !== id));
-    } else {
-      setCartItems(prev => prev.map(item =>
-        item.id === id ? { ...item, quantity } : item
-      ));
-    }
-  };
-
-  const handleRemoveItem = (id: string) => {
-    setCartItems(prev => prev.filter(item => item.id !== id));
-  };
-
-  const handleToggleWishlist = (productId: string) => {
-    setWishlistItems(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(productId)) {
-        newSet.delete(productId);
-      } else {
-        newSet.add(productId);
-      }
-      return newSet;
-    });
-    console.log('Wishlist toggled:', productId);
+  const handleCategoryClick = (category: string) => {
+    setLocation(`/shop?category=${encodeURIComponent(category)}`);
   };
 
   const handleSearch = (query: string) => {
-    console.log('Search query:', query);
-    // todo: implement search functionality
-  };
-
-  const handleShopNow = () => {
-    console.log('Shop Now clicked');
-    const shopSection = document.querySelector('#shop');
-    if (shopSection) {
-      shopSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleCategoryClick = (category: string) => {
-    console.log('Category clicked:', category);
-    // todo: navigate to category page
-  };
-
-  const handleCheckout = () => {
-    console.log('Checkout clicked');
-    setIsCartOpen(false);
-    // todo: navigate to checkout page
+    setLocation(`/shop?search=${encodeURIComponent(query)}`);
   };
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header
-        cartItemCount={cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+      <Header 
         onCartClick={() => setIsCartOpen(true)}
         onSearch={handleSearch}
       />
       
       <main className="flex-1">
-        <HeroSection onShopNow={handleShopNow} />
-        <CategoriesSection onCategoryClick={handleCategoryClick} />
-        <NewArrivalsSection 
-          onAddToCart={handleAddToCart}
-          onToggleWishlist={handleToggleWishlist}
-        />
+        <HeroSection />
         
-        {/* Shop Section with Infinite Scroll */}
-        <section id="shop" className="py-20 bg-background">
+        {/* Categories Section */}
+        <section className="py-12 md:py-20 bg-background">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-4" data-testid="text-shop-section-title">
-                Shop All Products
+            <div className="text-center mb-12 md:mb-16 fade-in">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3 md:mb-4">
+                Shop by Category
               </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                Discover our complete collection with infinite scrolling
+              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+                Explore our diverse collection of products
               </p>
             </div>
             
-            <InfiniteScrollProducts
-              onAddToCart={handleAddToCart}
-              onToggleWishlist={handleToggleWishlist}
-            />
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {categories?.map((category, index) => (
+                <div
+                  key={category}
+                  onClick={() => handleCategoryClick(category)}
+                  className="group cursor-pointer bg-card rounded-lg p-6 md:p-8 text-center hover-elevate transition-all duration-300 scale-in"
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  <div className="w-12 h-12 md:w-16 md:h-16 mx-auto mb-3 md:mb-4 bg-primary/10 rounded-full flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                    <span className="text-xl md:text-2xl font-bold text-primary capitalize">
+                      {category.charAt(0)}
+                    </span>
+                  </div>
+                  <h3 className="text-base md:text-lg font-semibold text-foreground capitalize group-hover:text-primary transition-colors">
+                    {category}
+                  </h3>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
+        
+        <FeaturedProducts />
       </main>
 
       <Footer />
-
-      <CartModal
+      
+      <CartModal 
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
-        items={cartItems}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onCheckout={handleCheckout}
       />
     </div>
   );
